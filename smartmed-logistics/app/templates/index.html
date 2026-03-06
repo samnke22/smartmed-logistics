@@ -1,0 +1,8 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="text-center mt-5">
+    <h2>Welcome to SmartMed Logistics</h2>
+    <p>Please login to continue</p>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Login</a>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Inventory Item{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Edit Inventory Item: {{ item.sku }}</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="sku" class="form-label">SKU</label>
+                            <input type="text" class="form-control" id="sku" value="{{ item.sku }}" readonly disabled>
+                            <small class="text-muted">SKU cannot be changed</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="name" class="form-label">Product Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ item.name }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3">{{ item.description or '' }}</textarea>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="category" class="form-label">Category *</label>
+                            <select class="form-select" id="category" name="category" required>
+                                <option value="">Select Category</option>
+                                <option value="Medical Equipment" {% if item.category == 'Medical Equipment' %}selected{% endif %}>Medical Equipment</option>
+                                <option value="Pharmaceuticals" {% if item.category == 'Pharmaceuticals' %}selected{% endif %}>Pharmaceuticals</option>
+                                <option value="Surgical Supplies" {% if item.category == 'Surgical Supplies' %}selected{% endif %}>Surgical Supplies</option>
+                                <option value="Personal Protective" {% if item.category == 'Personal Protective' %}selected{% endif %}>Personal Protective</option>
+                                <option value="Diagnostic" {% if item.category == 'Diagnostic' %}selected{% endif %}>Diagnostic</option>
+                                <option value="Other" {% if item.category == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="unit" class="form-label">Unit *</label>
+                            <select class="form-select" id="unit" name="unit" required>
+                                <option value="">Select Unit</option>
+                                <option value="pieces" {% if item.unit == 'pieces' %}selected{% endif %}>Pieces</option>
+                                <option value="boxes" {% if item.unit == 'boxes' %}selected{% endif %}>Boxes</option>
+                                <option value="packs" {% if item.unit == 'packs' %}selected{% endif %}>Packs</option>
+                                <option value="liters" {% if item.unit == 'liters' %}selected{% endif %}>Liters</option>
+                                <option value="ml" {% if item.unit == 'ml' %}selected{% endif %}>Milliliters</option>
+                                <option value="grams" {% if item.unit == 'grams' %}selected{% endif %}>Grams</option>
+                                <option value="kg" {% if item.unit == 'kg' %}selected{% endif %}>Kilograms</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="location" class="form-label">Storage Location</label>
+                            <input type="text" class="form-control" id="location" name="location" value="{{ item.location or '' }}" placeholder="e.g., A-12">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="quantity" class="form-label">Quantity *</label>
+                            <input type="number" class="form-control" id="quantity" name="quantity" min="0" value="{{ item.quantity }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="reorder_level" class="form-label">Reorder Level</label>
+                            <input type="number" class="form-control" id="reorder_level" name="reorder_level" min="0" value="{{ item.reorder_level }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="expiry_date" class="form-label">Expiry Date</label>
+                            <input type="date" class="form-control" id="expiry_date" name="expiry_date" value="{{ item.expiry_date.strftime('%Y-%m-%d') if item.expiry_date }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="manufacturer" class="form-label">Manufacturer</label>
+                        <input type="text" class="form-control" id="manufacturer" name="manufacturer" value="{{ item.manufacturer or '' }}">
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('inventory.list_inventory') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Update Item</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow mb-3">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Item Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Created:</strong> {{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                <p><strong>Last Updated:</strong> {{ item.updated_at.strftime('%Y-%m-%d %H:%M') if item.updated_at else 'Never' }}</p>
+                <p><strong>Status:</strong> 
+                    {% if item.is_low_stock() %}
+                    <span class="badge bg-warning">Low Stock</span>
+                    {% else %}
+                    <span class="badge bg-success">In Stock</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        
+        <div class="card shadow">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('inventory.delete_item', item_id=item.id) }}" method="POST">
+                    <button type="submit" class="btn btn-danger w-100 delete-btn">
+                        <i class="fas fa-trash"></i> Delete Item
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
